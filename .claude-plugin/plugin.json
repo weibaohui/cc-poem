@@ -1,0 +1,8 @@
+{
+  "name": "cc-poem",
+  "description": "上下文压缩插件：将冗长的上下文自动压缩为文言文，节省 token。监听 PreCompact 事件，在上下文压缩前自动介入，直接使用 Claude Code 自身进行压缩。",
+  "version": "2.0.0",
+  "author": {
+    "name": "weibaohui"
+  }
+}

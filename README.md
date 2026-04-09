@@ -1,112 +1,100 @@
 # cc-poem
 
-> A Claude Code MCP plugin that compresses long context into classical Chinese poetry — saving tokens with elegance.
+> 代码如诗，上下文亦可成文。
+> 中华文明，博大精深；AI 时代，大放异彩。
 
-**cc-poem** 是一个 Claude Code 的 MCP（Model Context Protocol）插件。它能把冗长的现代文本上下文，极度压缩为一首中国古诗、一段宋词，或一篇文言文。通过诗与文言文的凝练表达，将数千字的上下文压缩为 20–60 字，从而显著降低 token 消耗。
-
----
-
-## Features
-
-- **四种风格**：七言绝句、五言绝句、宋词小令、文言文
-- **信息密度极高**：在极短的字数里保留原文的核心实体、情感与逻辑转折
-- **自带译码**：每条输出都附有一行极简关键词译码，方便后续还原与引用
-- **MCP 原生**：作为标准 MCP 服务器接入 Claude Code，随时调用
+**cc-poem** 是一个 Claude Code 上下文压缩插件。它将冗长的对话上下文压缩为凝练的文言文，以数十年华之积淀，书写千言之意蕴。
 
 ---
 
-## Installation
+## 理念
 
-```bash
-# 1. Clone the repo
-git clone https://github.com/weibaohui/cc-poem.git
-cd cc-poem
+上古之人，结绳记事，以简驭繁。
+今有 AI，上下文中藏万象，亦可以文言驭之。
 
-# 2. Install dependencies
-npm install
+文言文，上下五千年文明之载体，言简意赅，博大精深。
+今借此瑰宝，压缩上下文，以数十字叙千言之事，节省 token，亦传承文明。
 
-# 3. Build
-npm run build
+---
+
+## 功能特点
+
+- **全自动压缩**：监听 `PreCompact` 事件，在上下文压缩前自动触发
+- **直接使用 Claude Code 自身**：通过 Hook 的 `agent` 类型调用 Claude Code 自身进行压缩，无需额外 API Key
+- **文言文表达**：统一使用文言文（50字以内），言简意赅，逻辑完备
+- **信息密度极高**：数千字上下文压缩为 50 字以内
+- **自带译码**：每条输出附带关键词译码，方便后续还原
+
+---
+
+## 工作原理
+
+```
+上下文过长 → PreCompact Hook 触发 →
+调用 Claude Code 自身（agent 类型）压缩为文言文 → 注入压缩摘要到对话
 ```
 
 ---
 
-## Configuration
+## 安装
 
-### 1. Environment Variable
-
-你需要一个 Anthropic API Key（因为压缩本身需要调用 Claude API）：
+### 方式一：本地开发测试
 
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-api03-..."
+# 使用 --plugin-dir 加载插件
+claude --plugin-dir /path/to/cc-poem
 ```
 
-### 2. Add to Claude Code
+### 方式二：安装到 Claude Code
 
-在 Claude Code 的设置中（`~/.claude/settings.json`），添加 MCP 服务器：
+在 `~/.claude/settings.json` 中添加插件路径：
 
 ```json
 {
-  "mcpServers": {
-    "cc-poem": {
-      "command": "node",
-      "args": ["/absolute/path/to/cc-poem/dist/index.js"],
-      "env": {
-        "ANTHROPIC_API_KEY": "sk-ant-api03-..."
-      }
-    }
-  }
+  "plugins": [
+    "/path/to/cc-poem"
+  ]
 }
 ```
 
-> **提示**：如果你愿意把 `ANTHROPIC_API_KEY` 放在 shell 环境变量里，也可以省略 `env` 字段。
+---
 
-### 3. Usage in Claude Code
-
-配置完成后，你可以在对话中直接让 Claude 使用这个工具：
-
-> "把上面这五千字的讨论压缩成七言绝句，节省 token。"
-
-Claude 会自动调用 `compress_context_to_poem` 工具，并返回类似下面的结果：
+## 插件结构
 
 ```
-【风格】七言绝句
+cc-poem/
+├── .claude-plugin/
+│   └── plugin.json      # 插件清单
+├── hooks/
+│   └── hooks.json       # Hook 配置（监听 PreCompact，使用 agent 类型）
+└── skills/
+    └── compress/
+        └── SKILL.md     # 压缩策略技能
+```
+
+---
+
+## 压缩效果示例
+
+输入：数千字的技术讨论、需求变更、代码逻辑推导
+
+输出：
+```
+【风格】文言文
 
 【正文】
-需求纷陈迷雾重，状态机转路由通。
-文言廿八存全局，再启.context.自从容。
+需求变更，状态机重构乃急。路由派发之制，执令、候令、运转、完结四态。压缩存要，后视文言可复。
 
-【译】需求多/状态机路由/古诗压缩/上下文恢复
+【译】需求变更；状态机；四态；压缩；可复
 ```
 
 ---
 
-## Tool: `compress_context_to_poem`
-
-| 参数   | 类型   | 必填 | 说明                              |
-| ------ | ------ | ---- | --------------------------------- |
-| `text` | string | 是   | 需要压缩的长文本                  |
-| `style`| string | 否   | `七言绝句` / `五言绝句` / `宋词` / `文言文`，默认 `七言绝句` |
-
----
-
-## How It Works
-
-1. 用户（或 Claude）提供一段长文本
-2. 插件调用 Anthropic Claude API，并附上一段强 system prompt，要求模型担任"上下文压缩大师"
-3. Claude 将原文极度压缩为目标风格的古典中文
-4. 返回结果中包含`【正文】`和`【译】`两部分，兼顾诗意与可解码性
-
----
-
-## Development
+## 开发
 
 ```bash
-# 本地开发（无需 build）
-npm run dev
-
-# 重新构建
-npm run build
+# 重载插件（在 Claude Code 中）
+/reload-plugins
 ```
 
 ---

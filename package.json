@@ -1,45 +1,23 @@
 {
   "name": "cc-poem",
-  "version": "1.0.0",
-  "description": "A Claude Code MCP plugin that compresses long context into classical Chinese poetry (poems, Song lyrics, or classical prose) to save tokens.",
+  "version": "2.0.0",
+  "description": "Claude Code 上下文压缩插件：将冗长的上下文自动压缩为文言文，节省 token。",
   "type": "module",
-  "main": "dist/index.js",
-  "bin": {
-    "cc-poem": "dist/index.js"
-  },
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsx src/index.ts",
-    "start": "node dist/index.js",
-    "prepare": "npm run build"
-  },
+  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/weibaohui/cc-poem.git"
   },
   "keywords": [
     "claude-code",
-    "mcp",
-    "token-compression",
-    "chinese-poetry",
-    "anthropic"
+    "claude-code-plugin",
+    "context-compression",
+    "classical-chinese"
   ],
   "author": "weibaohui",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/weibaohui/cc-poem/issues"
   },
-  "homepage": "https://github.com/weibaohui/cc-poem#readme",
-  "dependencies": {
-    "@anthropic-ai/sdk": "^0.86.1",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "@types/node": "^25.5.2",
-    "dotenv": "^17.4.1",
-    "tsx": "^4.21.0",
-    "typescript": "^6.0.2",
-    "zod": "^4.3.6"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "homepage": "https://github.com/weibaohui/cc-poem#readme"
 }
